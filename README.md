@@ -1,7 +1,5 @@
-# TaskMaster
-
-> **School Field Training project** - Grade 3, Semester 1 (Programming specialization).
-> TaskMaster - full-stack task management app, built with Node.js, TypeScript, Express and MySQL.
+# School Field Training project - Grade 3, Semester 1
+## Unit 18 - TaskMaster
 
 Full-stack task management system built with Node.js, TypeScript, Express, EJS and MySQL.
 
@@ -11,7 +9,7 @@ Full-stack task management system built with Node.js, TypeScript, Express, EJS a
 - Live counters and overall progress bar
 - Responsive Bootstrap 5 interface with a custom theme
 - REST API with full CRUD over tasks
-- Server side validation shared by the HTML form and the API
+- Server-side validation shared by the HTML form and the API
 - Every SQL statement is parameterized
 
 ## Stack
@@ -29,18 +27,19 @@ Full-stack task management system built with Node.js, TypeScript, Express, EJS a
 ## Project structure
 
 ```
-taskmaster-app/
-  public/css/style.css
-  src/
-    db.ts
-    server.ts
-    task.ts
-    validator.ts
-    __tests__/validator.test.ts
-  views/index.ejs
-  jest.config.js
-  schema.sql
-  tsconfig.json
+README.md
+package.json
+package-lock.json
+jest.config.js
+schema.sql
+tsconfig.json
+public/css/style.css
+src/db.ts
+src/server.ts
+src/task.ts
+src/validator.ts
+src/__tests__/validator.test.ts
+views/index.ejs
 ```
 
 ## Requirements
@@ -63,16 +62,18 @@ npm install
 mysql -u root -p < schema.sql
 ```
 
-3. Set the connection details if they differ from the defaults (`localhost`, port `3306`, user `root`, empty password, database `taskmaster_db`):
+3. The app uses these database defaults: host `localhost`, port `3306`, user `root`, an empty password, and database `taskmaster_db`. It listens on port `5000` by default. If you need different values, set the environment variables in the same terminal session before starting the server. For example, in PowerShell:
 
+```powershell
+$env:DB_HOST = "localhost"
+$env:DB_PORT = "3306"
+$env:DB_USER = "root"
+$env:DB_PASSWORD = ""
+$env:DB_NAME = "taskmaster_db"
+$env:PORT = "5000"
 ```
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=
-DB_NAME=taskmaster_db
-PORT=5000
-```
+
+On macOS or Linux, use `export DB_HOST=localhost` and set the other variables the same way.
 
 4. Build and start the server:
 
