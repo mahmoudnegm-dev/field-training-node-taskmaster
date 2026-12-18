@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TaskMaster | Task Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="page-shell">
+    <nav class="navbar tm-navbar navbar-expand-lg">
+      <div class="container">
+        <a class="navbar-brand tm-brand" href="/">
+          <span class="tm-brand-mark"><i class="bi bi-check2-square"></i></span>
+          <span>
+            <span class="tm-brand-name">TaskMaster</span>
+            <span class="tm-brand-sub">Task Management System</span>
+          </span>
+        </a>
+        <div class="tm-nav-meta d-none d-md-flex">
+          <span class="tm-chip"><i class="bi bi-database-check"></i> MySQL</span>
+          <span class="tm-chip"><i class="bi bi-code-slash"></i> Node.js + Express</span>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container tm-main">
+      <section class="tm-hero">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <span class="tm-eyebrow"><i class="bi bi-lightning-charge-fill"></i> Stay on top of your day</span>
+            <h1 class="tm-title">Plan it, track it,<br><span>finish it.</span></h1>
+            <p class="tm-lead">A clean place to capture every task, follow your progress and close the day with a clear list.</p>
+          </div>
+          <div class="col-lg-5">
+            <div class="tm-progress-card">
+              <div class="d-flex justify-content-between align-items-end mb-2">
+                <span class="tm-progress-label">Overall progress</span>
+                <span class="tm-progress-value"><%= stats.progress %>%</span>
+              </div>
+              <div class="progress tm-progress" role="progressbar" aria-label="Overall progress" aria-valuenow="<%= stats.progress %>" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar" style="width: <%= stats.progress %>%"></div>
+              </div>
+              <div class="tm-stat-grid">
+                <div class="tm-stat">
+                  <span class="tm-stat-value"><%= stats.total %></span>
+                  <span class="tm-stat-label">Total</span>
+                </div>
+                <div class="tm-stat">
+                  <span class="tm-stat-value text-success"><%= stats.completed %></span>
+                  <span class="tm-stat-label">Completed</span>
+                </div>
+                <div class="tm-stat">
+                  <span class="tm-stat-value text-warning"><%= stats.pending %></span>
+                  <span class="tm-stat-label">Pending</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <% if (error) { %>
+      <div class="alert tm-alert alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><%= error %>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      <% } %>
+
+      <div class="row g-4">
+        <div class="col-xl-4">
+          <section class="tm-card tm-form-card">
+            <h2 class="tm-card-title"><i class="bi bi-plus-circle"></i> New task</h2>
+            <p class="tm-card-sub">Add what needs to get done and keep moving.</p>
+            <form action="/tasks/add" method="POST" novalidate>
+              <div class="mb-3">
+                <label for="title" class="form-label">Title</label>
+                <input type="text" class="form-control" id="title" name="title" maxlength="150" placeholder="e.g. Prepare the weekly report" required>
+              </div>
+              <div class="mb-4">
+                <label for="description" class="form-label">Description <span class="tm-optional">optional</span></label>
+                <textarea class="form-control" id="description" name="description" rows="3" maxlength="1000" placeholder="Add a short note about this task"></textarea>
+              </div>
+              <button type="submit" class="btn tm-btn-primary w-100">
+                <i class="bi bi-plus-lg me-1"></i> Add task
+              </button>
+            </form>
+          </section>
+        </div>
+
+        <div class="col-xl-8">
+          <section class="tm-card tm-list-card">
+            <div class="tm-list-head">
+              <h2 class="tm-card-title mb-0"><i class="bi bi-list-check"></i> Your tasks</h2>
+              <span class="tm-counter"><%= stats.total %> task<%= stats.total === 1 ? '' : 's' %></span>
+            </div>
+
+            <% if (tasks.length === 0) { %>
+            <div class="tm-empty">
+              <i class="bi bi-inbox"></i>
+              <h3>No tasks yet</h3>
+              <p>Add your first task and it will show up here.</p>
+            </div>
+            <% } else { %>
+            <ul class="tm-task-list">
+              <% tasks.forEach(function (task) { %>
+              <li class="tm-task <%= task.is_completed ? 'is-done' : '' %>">
+                <div class="tm-task-body">
+                  <div class="tm-task-top">
+                    <h3 class="tm-task-title"><%= task.title %></h3>
+                    <span class="tm-badge <%= task.is_completed ? 'tm-badge-done' : 'tm-badge-pending' %>">
+                      <i class="bi <%= task.is_completed ? 'bi-check2-circle' : 'bi-clock' %>"></i>
+                      <%= task.is_completed ? 'Completed' : 'Pending' %>
+                    </span>
+                  </div>
+                  <% if (task.description) { %>
+                  <p class="tm-task-desc"><%= task.description %></p>
+                  <% } %>
+                  <p class="tm-task-date"><i class="bi bi-calendar3"></i> <%= new Date(task.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) %></p>
+                </div>
+                <div class="tm-task-actions">
+                  <form action="/tasks/<%= task.id %>/toggle" method="POST">
+                    <button type="submit" class="btn tm-btn-ghost" title="<%= task.is_completed ? 'Reopen task' : 'Mark as completed' %>">
+                      <i class="bi <%= task.is_completed ? 'bi-arrow-counterclockwise' : 'bi-check2' %>"></i>
+                      <span><%= task.is_completed ? 'Reopen' : 'Complete' %></span>
+                    </button>
+                  </form>
+                  <form action="/tasks/<%= task.id %>/delete" method="POST" onsubmit="return confirm('Delete this task?');">
+                    <button type="submit" class="btn tm-btn-danger" title="Delete task">
+                      <i class="bi bi-trash3"></i>
+                      <span>Delete</span>
+                    </button>
+                  </form>
+                </div>
+              </li>
+              <% }); %>
+            </ul>
+            <% } %>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="tm-footer">
+    <div class="container tm-footer-inner">
+      <p class="tm-footer-name">ENG Mahmoud Negm</p>
+      <p class="tm-footer-credit">Designed by Mahmoud Negm</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
